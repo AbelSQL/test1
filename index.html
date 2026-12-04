@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pencilcase: one-to-one online tutoring</title>
+<meta name="description" content="One-to-one online tutoring in math, English, science and languages. The first lesson is free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2a5c'/%3E%3Cpath d='M8 24l2-7L20 7l5 5-10 10z' fill='%23ffd02e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1b2a5c;
+    --ink-soft: #4a5680;
+    --pencil: #ffd02e;
+    --paper: #ffffff;
+    --rule: #cfd8ea;
+    --pen-blue: #2456c7;
+    --pen-red: #cc1f36;
+    --book-green: #17734c;
+    --book-plum: #7a3477;
+
+    --display: "Gabarito", "Trebuchet MS", sans-serif;
+    --body: "Atkinson Hyperlegible", Verdana, sans-serif;
+    --hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 var(--body);
+  }
+  h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.1; letter-spacing: -0.01em; }
+  h3 { font-size: 1.35rem; line-height: 1.25; }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 3px solid var(--pen-blue); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
+  .button {
+    display: inline-block;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.8rem 1.35rem;
+    background: var(--ink);
+    color: #fff;
+    font: 700 1.0625rem/1.3 var(--body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button:hover { background: #2b3f82; }
+
+  /* Header and hero share the yellow field */
+  .top { background: var(--pencil); }
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 700 1.5rem/1 var(--display);
+    text-decoration: none;
+  }
+  .logo svg { width: 1.6rem; height: 1.6rem; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .site-nav a { padding-block: 0.4rem; text-decoration: none; }
+  .site-nav a:hover { text-decoration: underline; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
+  }
+  .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; }
+  .hero-text p { max-width: 34ch; margin-block: 1.4rem 1.9rem; font-size: 1.2rem; }
+
+  /* The whiteboard */
+  .board { background: #fff; border: 3px solid var(--ink); border-radius: 0.9rem; }
+  .board-tabs { display: flex; border-bottom: 3px solid var(--ink); }
+  .board-tabs button {
+    flex: 1;
+    padding: 0.75rem 0.5rem;
+    border: 0;
+    border-right: 3px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 700 1rem/1.3 var(--body);
+    cursor: pointer;
+  }
+  .board-tabs button:first-child { border-top-left-radius: 0.7rem; }
+  .board-tabs button:last-child { border-right: 0; border-top-right-radius: 0.7rem; }
+  .board-tabs button:hover { background: #eef2fb; }
+  .board-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+  /* Panels share one grid cell so the board keeps its height when switching */
+  .board-panels { display: grid; }
+  .panel {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    font: 1.6rem/1.35 var(--hand);
+  }
+  .panel.is-open { visibility: visible; }
+  .panel .question { margin-bottom: 1rem; font: 700 1.05rem/1.4 var(--body); }
+  .student { color: var(--pen-blue); }
+  .student + .student { margin-top: 0.2rem; }
+  .tutor { margin: 0.55rem 0 0.85rem 1.5rem; color: var(--pen-red); font-size: 1.35rem; line-height: 1.25; }
+  .circled { position: relative; display: inline-block; margin-inline: 0.3em; white-space: nowrap; }
+  .circled svg {
+    position: absolute;
+    inset: -0.15em -0.4em;
+    width: calc(100% + 0.8em);
+    height: calc(100% + 0.3em);
+    fill: none;
+    stroke: var(--pen-red);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    overflow: visible;
+  }
+  .circled path { vector-effect: non-scaling-stroke; }
+  .board-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0.7rem clamp(1.1rem, 3vw, 1.75rem);
+    border-top: 1px solid var(--rule);
+    font-size: 0.95rem;
+  }
+  .board-key span::before {
+    content: "";
+    display: inline-block;
+    width: 1.4rem;
+    height: 0.3rem;
+    margin-right: 0.5rem;
+    border-radius: 1rem;
+    background: var(--pen);
+    vertical-align: middle;
+  }
+
+  /* The one motion moment: the tutor marks the work, then the fix appears */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-open .circled svg { animation: write 0.5s 0.5s ease-out both; }
+    .is-open .tutor { animation: write 0.8s 1s ease-out both; }
+    .is-open .tutor ~ .student { animation: write 0.6s 2s ease-out both; }
+    .is-open .tutor ~ .student + .student { animation-delay: 2.6s; }
+    .is-open .tutor ~ .student + .student + .student { animation-delay: 3.2s; }
+  }
+  @keyframes write {
+    from { clip-path: inset(-20% 100% -20% -5%); }
+    to { clip-path: inset(-20% -5% -20% -5%); }
+  }
+
+  .section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); }
+  .ruled { border-top: 1px solid var(--rule); }
+
+  /* Subjects as exercise books */
+  .books { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; list-style: none; }
+  .book {
+    padding: 1.5rem 1.1rem 4.5rem 2rem;
+    border-radius: 0.2rem 0.75rem 0.75rem 0.2rem;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 0.8rem, transparent 0.8rem) var(--cover);
+  }
+  .book-label { min-height: 11.5rem; padding: 0.9rem 1rem 1.1rem; border-radius: 0.2rem; background: #fff; }
+  .book-label h3 { margin-bottom: 0.6rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--cover); }
+  .book-label p { font-size: 1rem; line-height: 1.5; }
+
+  .steps { display: grid; gap: 2rem; list-style: none; counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); counter-increment: step; }
+  .steps li::before { content: counter(step); color: var(--pen-red); font: 2.9rem/0.85 var(--hand); }
+  .steps p { max-width: 56ch; margin-top: 0.3rem; color: var(--ink-soft); }
+
+  .prices { width: 100%; border-collapse: collapse; }
+  .prices th, .prices td { padding: 1.15rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+  .prices tr:first-child > * { padding-top: 0; }
+  .prices th { font: 700 1.35rem/1.25 var(--display); }
+  .prices th span { display: block; margin-top: 0.25rem; color: var(--ink-soft); font: 1.0625rem/1.5 var(--body); }
+  .prices td { padding-left: 1rem; font: 700 1.9rem/1 var(--display); text-align: right; white-space: nowrap; }
+
+  .faq details { border-bottom: 1px solid var(--rule); }
+  .faq summary { padding-block: 1.05rem; font: 700 1.2rem/1.35 var(--display); cursor: pointer; }
+  .faq details:first-child summary { padding-top: 0; }
+  .faq details p { max-width: 60ch; padding: 0 0 1.25rem 1.1rem; color: var(--ink-soft); }
+
+  .booking { background: var(--ink); color: #fff; }
+  .booking .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .booking-text p { max-width: 36ch; margin-top: 1rem; }
+  .booking :focus-visible { outline-color: var(--pencil); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem 1.25rem; }
+  .field { display: grid; gap: 0.35rem; align-content: start; }
+  .field-wide { grid-column: 1 / -1; }
+  .field label { font-weight: 700; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.65rem 0.8rem;
+    border: 2px solid #fff;
+    border-radius: 0.4rem;
+    background: #fff;
+    color: var(--ink);
+    font: 1.0625rem/1.4 var(--body);
+  }
+  .field textarea { min-height: 6.5rem; resize: vertical; }
+  .form .button { justify-self: start; background: var(--pencil); color: var(--ink); }
+  .form .button:hover { background: #ffdf70; }
+  .form-status:empty { display: none; }
+
+  .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.75rem; }
+
+  @media (max-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { max-width: 14ch; }
+    .books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .book { padding-bottom: 2.5rem; }
+    .book-label { min-height: 9.5rem; }
+  }
+  @media (max-width: 44rem) {
+    .split, .booking .split { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 32rem) {
+    .books, .form { grid-template-columns: minmax(0, 1fr); }
+    .book { padding-bottom: 1.5rem; }
+    .book-label { min-height: 0; }
+    .site-nav { gap: 0.25rem 1.1rem; }
+    .panel { font-size: 1.4rem; }
+    .tutor { margin-left: 0.75rem; font-size: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <header class="site-header wrap">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29l3-10L21 4l7 7-15 15z" fill="currentColor"/><path d="M17.5 7.5l7 7" stroke="#ffd02e" stroke-width="2.5"/></svg>
+      Pencilcase
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#subjects">Subjects</a>
+      <a href="#how">How it works</a>
+      <a href="#prices">Prices</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </header>
+
+  <main class="hero wrap">
+    <div class="hero-text">
+      <h1>Get unstuck, one problem at a time</h1>
+      <p>Live online lessons with one tutor and one student, working on the same whiteboard.</p>
+      <a class="button" href="#book">Book a free lesson</a>
+    </div>
+
+    <div class="board">
+      <div class="board-tabs" role="tablist" aria-label="Example lessons">
+        <button type="button" role="tab" id="tab-math" aria-controls="panel-math" aria-selected="true">Math</button>
+        <button type="button" role="tab" id="tab-english" aria-controls="panel-english" aria-selected="false" tabindex="-1">English</button>
+        <button type="button" role="tab" id="tab-science" aria-controls="panel-science" aria-selected="false" tabindex="-1">Science</button>
+      </div>
+
+      <div class="board-panels">
+        <div class="panel is-open" role="tabpanel" id="panel-math" aria-labelledby="tab-math">
+          <p class="question">Solve 3(x − 4) = 18</p>
+          <p class="student">3x − <span class="circled">4<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 6C25 0 3 25 4 52c1 30 28 45 52 43 28-2 42-24 40-48C94 20 70 4 42 9"/></svg></span> = 18</p>
+          <p class="tutor">Close! The 3 multiplies everything in the brackets. What happens to the 4?</p>
+          <p class="student">3x − 12 = 18</p>
+          <p class="student">3x = 30</p>
+          <p class="student">x = 10</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-english" aria-labelledby="tab-english">
+          <p class="question">Write one sentence about the book you read</p>
+          <p class="student">The book was <span class="circled">good<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 6C25 0 3 25 4 52c1 30 28 45 52 43 28-2 42-24 40-48C94 20 70 4 42 9"/></svg></span> and I liked it.</p>
+          <p class="tutor">Good how? Tell me what it did to you while you were reading.</p>
+          <p class="student">The book kept me guessing until the very last page.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-science" aria-labelledby="tab-science">
+          <p class="question">Why does ice float on water?</p>
+          <p class="student">Because ice is <span class="circled">lighter<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 6C25 0 3 25 4 52c1 30 28 45 52 43 28-2 42-24 40-48C94 20 70 4 42 9"/></svg></span> than water.</p>
+          <p class="tutor">An iceberg weighs a lot! It’s lighter for its size. What’s the word for that?</p>
+          <p class="student">Ice is less dense than water, so it floats.</p>
+        </div>
+      </div>
+
+      <div class="board-key">
+        <span style="--pen: var(--pen-blue)">Student’s pen</span>
+        <span style="--pen: var(--pen-red)">Tutor’s pen</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="section wrap" id="subjects">
+  <h2>Subjects we teach</h2>
+  <ul class="books">
+    <li class="book" style="--cover: var(--pen-blue)">
+      <div class="book-label"><h3>Math</h3><p>Arithmetic, fractions, algebra, geometry and calculus</p></div>
+    </li>
+    <li class="book" style="--cover: var(--pen-red)">
+      <div class="book-label"><h3>English</h3><p>Reading, grammar, essay writing and literature</p></div>
+    </li>
+    <li class="book" style="--cover: var(--book-green)">
+      <div class="book-label"><h3>Science</h3><p>General science, biology, chemistry and physics</p></div>
+    </li>
+    <li class="book" style="--cover: var(--book-plum)">
+      <div class="book-label"><h3>Languages</h3><p>Spanish, French and English as a second language</p></div>
+    </li>
+  </ul>
+</section>
+
+<section class="wrap" id="how">
+  <div class="section split ruled">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div><h3>Tell us what’s hard</h3><p>Send the subject, the grade and the topic that keeps causing trouble.</p></div></li>
+      <li><div><h3>Meet your tutor for free</h3><p>Spend 30 minutes on a real problem together and see if it’s a good match.</p></div></li>
+      <li><div><h3>Pick a weekly time</h3><p>Keep the same tutor each week. After every lesson you get a copy of the whiteboard to study from.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap" id="prices">
+  <div class="section split ruled">
+    <h2>Prices</h2>
+    <table class="prices">
+      <tbody>
+        <tr><th scope="row">First lesson<span>30 minutes, no card needed</span></th><td>Free</td></tr>
+        <tr><th scope="row">Single lesson<span>50 minutes, pay as you go</span></th><td>$35</td></tr>
+        <tr><th scope="row">Four lessons<span>50 minutes each, works out at $32 a lesson</span></th><td>$128</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap" id="questions">
+  <div class="section split ruled">
+    <h2>Common questions</h2>
+    <div class="faq">
+      <details open><summary>What do we need at home?</summary><p>A laptop or tablet with a camera, a microphone and a steady internet connection. Lessons open in the browser, so there is nothing to install.</p></details>
+      <details><summary>What ages do you teach?</summary><p>From age 7 through the end of high school. Adults learning a language are welcome too.</p></details>
+      <details><summary>Can we change tutors?</summary><p>Yes, at any time. Tell us what wasn’t working and we’ll suggest someone else.</p></details>
+      <details><summary>What if we need to cancel?</summary><p>Move or cancel a lesson up to 24 hours before it starts and you won’t be charged.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="booking" id="book">
+  <div class="section split wrap">
+    <div class="booking-text">
+      <h2>Book a free lesson</h2>
+      <p>Tell us a little about the student and we’ll reply by email with a tutor and some times.</p>
+    </div>
+    <form class="form" id="booking-form">
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field">
+        <label for="subject">Subject</label>
+        <select id="subject" name="subject" required>
+          <option value="">Choose a subject</option>
+          <option>Math</option><option>English</option><option>Science</option><option>Languages</option>
+        </select>
+      </div>
+      <div class="field"><label for="grade">Grade or age</label><input id="grade" name="grade" required></div>
+      <div class="field field-wide"><label for="topic">What’s hard right now? (optional)</label><textarea id="topic" name="topic"></textarea></div>
+      <button class="button" type="submit">Book a free lesson</button>
+      <p class="form-status field-wide" id="form-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer wrap">
+  <span>© <span id="year">2026</span> Pencilcase</span>
+  <a id="contact-email" href="#book">Email us</a>
+</footer>
+
+<script>
+  // Change this to your real address. Booking requests are sent here.
+  const CONTACT_EMAIL = "hello@example.com";
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+  const contact = document.getElementById("contact-email");
+  contact.href = "mailto:" + CONTACT_EMAIL;
+  contact.textContent = CONTACT_EMAIL;
+
+  // Whiteboard tabs: click, or arrow keys when a tab is focused
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function openTab(tab) {
+    for (const t of tabs) {
+      const selected = t === tab;
+      t.setAttribute("aria-selected", selected);
+      t.tabIndex = selected ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("is-open", selected);
+    }
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => openTab(tab));
+    tab.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      openTab(next);
+      next.focus();
+    });
+  });
+
+  // No server needed: the form opens the visitor's email app with the request filled in
+  document.getElementById("booking-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const body = [
+      "Name: " + f.get("name"),
+      "Email: " + f.get("email"),
+      "Subject: " + f.get("subject"),
+      "Grade or age: " + f.get("grade"),
+      "What's hard right now: " + (f.get("topic") || "-"),
+    ].join("\r\n");
+    document.getElementById("form-status").textContent =
+      "Your email app should open with the request filled in. Press send there to finish. If nothing opens, write to " + CONTACT_EMAIL + ".";
+    location.href = "mailto:" + CONTACT_EMAIL +
+      "?subject=" + encodeURIComponent("Free lesson: " + f.get("subject")) +
+      "&body=" + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>
