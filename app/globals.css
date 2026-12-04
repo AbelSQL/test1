@@ -1,0 +1,256 @@
+:root {
+  --ink: #1b2a5c;
+  --ink-soft: #4a5680;
+  --pencil: #ffd02e;
+  --paper: #ffffff;
+  --rule: #cfd8ea;
+  --pen-blue: #2456c7;
+  --pen-red: #cc1f36;
+  --book-green: #17734c;
+  --book-plum: #7a3477;
+
+  --display: var(--font-display), "Trebuchet MS", sans-serif;
+  --body: var(--font-body), Verdana, sans-serif;
+  --hand: var(--font-hand), "Segoe Print", "Comic Sans MS", cursive;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--body);
+}
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.1; letter-spacing: -0.01em; }
+h3 { font-size: 1.35rem; line-height: 1.25; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--pen-blue); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
+.button {
+  display: inline-block;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.8rem 1.35rem;
+  background: var(--ink);
+  color: #fff;
+  font: 700 1.0625rem/1.3 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #2b3f82; }
+
+/* Header and hero share the yellow field */
+.top { background: var(--pencil); }
+main > .top { margin-top: -1px; } /* overlap the header so no seam shows between them */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 700 1.5rem/1 var(--display);
+  text-decoration: none;
+}
+.logo svg { width: 1.6rem; height: 1.6rem; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.site-nav a { padding-block: 0.4rem; text-decoration: none; }
+.site-nav a:hover { text-decoration: underline wavy var(--pen-red) 2px; text-underline-offset: 0.35em; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
+}
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.25rem); line-height: 1; letter-spacing: -0.02em; }
+.hero-text p { max-width: 34ch; margin-block: 1.4rem 1.9rem; font-size: 1.2rem; }
+
+/* The whiteboard */
+.board { background: #fff; border: 3px solid var(--ink); border-radius: 0.9rem; }
+.board-tabs { display: flex; border-bottom: 3px solid var(--ink); }
+.board-tabs button {
+  flex: 1;
+  padding: 0.75rem 0.5rem;
+  border: 0;
+  border-right: 3px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 700 1rem/1.3 var(--body);
+  cursor: pointer;
+}
+.board-tabs button:first-child { border-top-left-radius: 0.7rem; }
+.board-tabs button:last-child { border-right: 0; border-top-right-radius: 0.7rem; }
+.board-tabs button:hover { background: #eef2fb; }
+.board-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+/* Panels share one grid cell so the board keeps its height when switching */
+.board-panels { display: grid; }
+.panel {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  font: 1.6rem/1.35 var(--hand);
+}
+.panel.is-open { visibility: visible; }
+.board-panels { background: radial-gradient(circle, var(--rule) 1px, transparent 1.5px) 0 0 / 1.25rem 1.25rem; }
+.panel .question { margin-bottom: 1rem; font: 700 1.05rem/1.4 var(--body); }
+.student { color: var(--pen-blue); }
+.student + .student { margin-top: 0.2rem; }
+.tutor { margin: 0.55rem 0 0.85rem 1.5rem; color: var(--pen-red); font-size: 1.35rem; line-height: 1.25; }
+.circled { position: relative; display: inline-block; margin-inline: 0.3em; white-space: nowrap; }
+.circled svg {
+  position: absolute;
+  inset: -0.15em -0.4em;
+  width: calc(100% + 0.8em);
+  height: calc(100% + 0.3em);
+  fill: none;
+  stroke: var(--pen-red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.circled path { vector-effect: non-scaling-stroke; }
+.board-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0.7rem clamp(1.1rem, 3vw, 1.75rem);
+  border-top: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+.board-key span::before {
+  content: "";
+  display: inline-block;
+  width: 1.4rem;
+  height: 0.3rem;
+  margin-right: 0.5rem;
+  border-radius: 1rem;
+  background: var(--pen);
+  vertical-align: middle;
+}
+
+/* The one motion moment: the tutor marks the work, then the fix appears */
+@media (prefers-reduced-motion: no-preference) {
+  .is-open .circled svg { animation: write 0.5s 0.5s ease-out both; }
+  .is-open .tutor { animation: write 0.8s 1s ease-out both; }
+  .is-open .tutor ~ .student { animation: write 0.6s 2s ease-out both; }
+  .is-open .tutor ~ .student + .student { animation-delay: 2.6s; }
+  .is-open .tutor ~ .student + .student + .student { animation-delay: 3.2s; }
+}
+@keyframes write {
+  from { clip-path: inset(-20% 100% -20% -5%); }
+  to { clip-path: inset(-20% -5% -20% -5%); }
+}
+
+.section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); }
+.ruled { border-top: 1px solid var(--rule); }
+
+/* Subjects as exercise books */
+.books { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; list-style: none; }
+.books li { display: grid; }
+.book {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.1rem 1.25rem 2rem;
+  border-radius: 0.2rem 0.75rem 0.75rem 0.2rem;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 0.8rem, transparent 0.8rem) var(--cover);
+  color: var(--ink);
+  text-decoration: none;
+  transform-origin: 0 100%;
+  transition: transform 0.25s ease-out;
+}
+.book-action { margin-top: auto; padding-top: 1.5rem; color: #fff; font-weight: 700; }
+.book:hover .book-action, .book:focus-visible .book-action { text-decoration: underline; text-underline-offset: 0.25em; }
+.book-label { min-height: 11.5rem; padding: 0.9rem 1rem 1.1rem; border-radius: 0.2rem; background: #fff; }
+.book-label h3 { margin-bottom: 0.6rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--cover); }
+.book-label p { font-size: 1rem; line-height: 1.5; }
+
+.steps { display: grid; gap: 2rem; list-style: none; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); counter-increment: step; }
+.steps li::before { content: counter(step); color: var(--pen-red); font: 2.9rem/0.85 var(--hand); }
+.steps p { max-width: 56ch; margin-top: 0.3rem; color: var(--ink-soft); }
+
+.prices { width: 100%; border-collapse: collapse; }
+.prices th, .prices td { padding: 1.15rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+.prices tr:first-child > * { padding-top: 0; }
+.prices th { font: 700 1.35rem/1.25 var(--display); }
+.prices th span { display: block; margin-top: 0.25rem; color: var(--ink-soft); font: 1.0625rem/1.5 var(--body); }
+.prices td { padding-left: 1rem; font: 700 1.9rem/1 var(--display); text-align: right; white-space: nowrap; }
+
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.05rem;
+  font: 700 1.2rem/1.35 var(--display);
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--pen-red); font: 2rem/0.8 var(--hand); transition: rotate 0.25s ease-out; }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details:first-child summary { padding-top: 0; }
+.faq details p { max-width: 60ch; padding-bottom: 1.25rem; color: var(--ink-soft); }
+
+.booking { background: var(--ink); color: #fff; }
+.booking .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.booking-text p { max-width: 36ch; margin-top: 1rem; }
+.booking :focus-visible { outline-color: var(--pencil); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem 1.25rem; }
+.field { display: grid; gap: 0.35rem; align-content: start; }
+.field-wide { grid-column: 1 / -1; }
+.field label { font-weight: 700; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 2px solid #fff;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--ink);
+  font: 1.0625rem/1.4 var(--body);
+}
+.field textarea { min-height: 6.5rem; resize: vertical; }
+.form .button { justify-self: start; background: var(--pencil); color: var(--ink); }
+.form .button:hover { background: #ffdf70; }
+.form-status:empty { display: none; }
+
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.75rem; }
+
+@media (max-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { max-width: 14ch; }
+  .books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-label { min-height: 9.5rem; }
+}
+@media (max-width: 44rem) {
+  .split, .booking .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .books, .form { grid-template-columns: minmax(0, 1fr); }
+  .book-label { min-height: 0; }
+  .site-nav { gap: 0.25rem 1.1rem; }
+  .panel { font-size: 1.4rem; }
+  .tutor { margin-left: 0.75rem; font-size: 1.25rem; }
+}
+/* Books tip off the shelf when pointed at */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book:hover { transform: translateY(-0.5rem) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .book, .faq summary::after { transition: none; }
+}
