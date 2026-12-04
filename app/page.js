@@ -12,7 +12,7 @@ export default function Home() {
           <Link className="logo" href="/">
             <svg viewBox="0 0 32 32" aria-hidden="true">
               <path d="M3 29l3-10L21 4l7 7-15 15z" fill="currentColor" />
-              <path d="M17.5 7.5l7 7" stroke="#ffd02e" strokeWidth="2.5" />
+              <path d="M17.5 7.5l7 7" stroke="var(--leaf)" strokeWidth="2.5" />
             </svg>
             {SITE_NAME}
           </Link>

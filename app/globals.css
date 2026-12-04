@@ -1,9 +1,9 @@
 :root {
-  --ink: #1b2a5c;
-  --ink-soft: #4a5680;
-  --pencil: #ffd02e;
+  --ink: #0f3d2b;
+  --ink-soft: #43635a;
+  --leaf: #7fd694;
   --paper: #ffffff;
-  --rule: #cfd8ea;
+  --rule: #c9dfd2;
   --pen-blue: #2456c7;
   --pen-red: #cc1f36;
   --book-green: #17734c;
@@ -41,10 +41,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
   text-decoration: none;
   cursor: pointer;
 }
-.button:hover { background: #2b3f82; }
+.button:hover { background: #1c5c42; }
 
 /* Header and hero share the yellow field */
-.top { background: var(--pencil); }
+.top { background: var(--leaf); }
 main > .top { margin-top: -1px; } /* overlap the header so no seam shows between them */
 .site-header {
   display: flex;
@@ -91,7 +91,7 @@ main > .top { margin-top: -1px; } /* overlap the header so no seam shows between
 }
 .board-tabs button:first-child { border-top-left-radius: 0.7rem; }
 .board-tabs button:last-child { border-right: 0; border-top-right-radius: 0.7rem; }
-.board-tabs button:hover { background: #eef2fb; }
+.board-tabs button:hover { background: #eaf7ee; }
 .board-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
 
 /* Panels share one grid cell so the board keeps its height when switching */
@@ -208,7 +208,7 @@ main > .top { margin-top: -1px; } /* overlap the header so no seam shows between
 .booking { background: var(--ink); color: #fff; }
 .booking .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
 .booking-text p { max-width: 36ch; margin-top: 1rem; }
-.booking :focus-visible { outline-color: var(--pencil); }
+.booking :focus-visible { outline-color: var(--leaf); }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem 1.25rem; }
 .field { display: grid; gap: 0.35rem; align-content: start; }
 .field-wide { grid-column: 1 / -1; }
@@ -224,8 +224,8 @@ main > .top { margin-top: -1px; } /* overlap the header so no seam shows between
   font: 1.0625rem/1.4 var(--body);
 }
 .field textarea { min-height: 6.5rem; resize: vertical; }
-.form .button { justify-self: start; background: var(--pencil); color: var(--ink); }
-.form .button:hover { background: #ffdf70; }
+.form .button { justify-self: start; background: var(--leaf); color: var(--ink); }
+.form .button:hover { background: #a5e6b4; }
 .form-status:empty { display: none; }
 
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.75rem; }
