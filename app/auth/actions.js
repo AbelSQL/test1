@@ -27,6 +27,10 @@ function friendly(error) {
       return "Please choose a stronger password: at least 8 characters, mixing letters and numbers.";
     case "email_address_not_authorized":
       return "We can’t send emails to that address yet. Please try Google sign-in, or contact us.";
+    case "same_password":
+      return "That’s your current password. Please choose a different one.";
+    case "reauthentication_needed":
+      return "For your security, please sign in again, then change your password.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "Too many attempts. Please wait a few minutes and try again.";
@@ -88,4 +92,37 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+// Step 1 of a password reset: email a link that signs them in and opens /reset-password.
+export async function requestPasswordReset(_state, formData) {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter the email you signed up with." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+  });
+
+  // Rate limits and blocked addresses are worth reporting. Otherwise we say the same thing
+  // whether or not the account exists, so nobody can use this form to find out who has one.
+  if (error && /rate_limit|not_authorized/.test(error.code ?? "")) return { error: friendly(error), email };
+  return { sent: email };
+}
+
+// Step 2: they're signed in from the link (or already signed in) and choose a new password.
+export async function updatePassword(_state, formData) {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Your new password needs at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don’t match. Please type them again." };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return { error: "Your reset link has expired. Please ask for a new one." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: friendly(error) };
+
+  redirect("/account?password=changed");
 }

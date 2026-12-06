@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { signIn, signInWithGoogle, signUp } from "@/app/auth/actions";
+import { requestPasswordReset, signIn, signInWithGoogle, signUp, updatePassword } from "@/app/auth/actions";
 
 function Submit({ children, busy }) {
   const { pending } = useFormStatus();
@@ -51,7 +52,10 @@ export function SignInForm({ next }) {
         <input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.email} required />
       </div>
       <div className="field">
-        <label htmlFor="password">Password</label>
+        <div className="field-row">
+          <label htmlFor="password">Password</label>
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </div>
         <input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       <Problem state={state} />
@@ -90,6 +94,51 @@ export function SignUpForm({ next }) {
       </div>
       <Problem state={state} />
       <Submit busy="Creating your account…">Create account</Submit>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const [state, action] = useActionState(requestPasswordReset, undefined);
+
+  if (state?.sent) {
+    return (
+      <p className="notice" role="status">
+        If there’s an account for <strong>{state.sent}</strong>, we’ve sent it a link to choose a new password. Open it
+        on this device. It can take a few minutes, so check your spam folder too.
+      </p>
+    );
+  }
+
+  return (
+    <form className="auth-form" action={action}>
+      <div className="field">
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.email} required />
+      </div>
+      <Problem state={state} />
+      <Submit busy="Sending…">Send me a reset link</Submit>
+    </form>
+  );
+}
+
+export function NewPasswordForm({ email }) {
+  const [state, action] = useActionState(updatePassword, undefined);
+  return (
+    <form className="auth-form" action={action}>
+      {/* Lets password managers save the new password against the right account */}
+      <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+      <div className="field">
+        <label htmlFor="password">New password</label>
+        <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} aria-describedby="password-hint" required />
+        <small id="password-hint" className="hint">At least 8 characters.</small>
+      </div>
+      <div className="field">
+        <label htmlFor="confirm">Type it again</label>
+        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+      </div>
+      <Problem state={state} />
+      <Submit busy="Saving…">Save new password</Submit>
     </form>
   );
 }

@@ -314,3 +314,6 @@ main > .top { margin-top: -1px; } /* overlap the header so no seam shows between
 .account-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 .button-quiet { padding: calc(0.8rem - 2px) calc(1.35rem - 2px); border: 2px solid var(--ink); background: #fff; color: var(--ink); }
 .button-quiet:hover { background: #eaf7ee; }
+.field-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; }
+.field-row a { font-size: 0.95rem; }
+.account-password { margin-top: 1rem; }
