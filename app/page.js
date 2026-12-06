@@ -2,28 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import BookingForm from "@/components/BookingForm";
 import Whiteboard from "@/components/Whiteboard";
-import { CONTACT_EMAIL, PRICES, QUESTIONS, SITE_NAME, STEPS, SUBJECTS } from "@/lib/site";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { PRICES, QUESTIONS, STEPS, SUBJECTS } from "@/lib/site";
 
 export default function Home() {
   return (
     <>
-      <div className="top">
-        <header className="site-header wrap">
-          <Link className="logo" href="/">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M3 29l3-10L21 4l7 7-15 15z" fill="currentColor" />
-              <path d="M17.5 7.5l7 7" stroke="var(--leaf)" strokeWidth="2.5" />
-            </svg>
-            {SITE_NAME}
-          </Link>
-          <nav className="site-nav" aria-label="Main">
-            <a href="#subjects">Subjects</a>
-            <a href="#how">How it works</a>
-            <a href="#prices">Prices</a>
-            <a href="#questions">Questions</a>
-          </nav>
-        </header>
-      </div>
+      <SiteHeader />
 
       <main>
         <div className="top">
@@ -117,10 +102,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="site-footer wrap">
-        <span>© {new Date().getFullYear()} {SITE_NAME}</span>
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
